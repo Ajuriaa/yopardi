@@ -2,6 +2,12 @@
 
 Juego local para la noche con los cuates. Corre en tu laptop y no necesita internet, solo el WiFi de la casa.
 
+![Family Feud en la TV](docs/yopardi-tv-feud.png)
+
+| Jeopardy en la TV | El cel del host |
+|---|---|
+| ![Jeopardy](docs/yopardi-tv-jeopardy.png) | <img src="docs/yopardi-host.png" width="260"> |
+
 ## Arrancar
 
 ```bash
@@ -25,11 +31,63 @@ npm start
 | Puntaje mal | ⚙️ Ajustes → sumar o restar |
 | "Puerto en uso" | Ya está corriendo en otra terminal, o usá `PORT=3001 npm start` |
 
-## Preguntas
+## Tus propias preguntas
 
-- `data/family-feud.json`: preguntas reales del show, con sus encuestas y puntajes.
-- `data/jeopardy.json`: categorías del grupo. `"dd": true` marca un Daily Double. Este archivo es **privado** y no se sube al repo. Si no existe, se usa `data/jeopardy.example.json`.
-- Si editás las preguntas con el juego corriendo: ⚙️ Ajustes → 🔄 Recargar preguntas.
+Todo lo del grupo vive en archivos **privados** que el `.gitignore` deja fuera del repo. Si no existen, el juego usa los de ejemplo.
+
+| Archivo | Qué es | ¿Se sube? |
+|---|---|---|
+| `data/family-feud.json` | 22 preguntas reales del show, con encuestas y puntajes | ✅ Sí |
+| `data/family-feud.private.json` | Tus preguntas de Feud. Salen primero en la lista | ❌ No |
+| `data/feud-playlist.json` | Qué preguntas van en cada ronda y con qué multiplicador | ✅ Sí |
+| `data/jeopardy.json` | Tu tablero de Jeopardy (6 categorías × 5 pistas + final) | ❌ No |
+| `data/jeopardy.example.json` | Tablero de ejemplo, se usa si no hay `jeopardy.json` | ✅ Sí |
+
+### Family Feud
+
+Creá `data/family-feud.private.json`. Las respuestas se ordenan solas por puntos y se muestran máximo 8:
+
+```json
+{
+  "questions": [
+    {
+      "id": "fg-apodos",
+      "question_es": "Nombrá un apodo de alguien del grupo",
+      "answers": [
+        { "text_es": "El Gordo", "points": 40 },
+        { "text_es": "Chele", "points": 25 },
+        { "text_es": "Primo", "points": 15 }
+      ]
+    }
+  ]
+}
+```
+
+Para meterla en una ronda, poné su `id` en `data/feud-playlist.json`. `mult` es 1, 2 o 3:
+
+```json
+{ "rounds": [ { "name": "Ronda 1 · 1x", "mult": 1, "ids": ["fg-apodos", "ff-01", "ff-02"] } ] }
+```
+
+Las preguntas que no están en ninguna ronda quedan de reserva en el cel.
+
+### Jeopardy
+
+Copiá `data/jeopardy.example.json` a `data/jeopardy.json` y cambiá el texto. Cada categoría lleva 5 pistas, de la más fácil (20) a la más difícil (100). `"dd": true` marca un Daily Double; si no marcás ninguno, se escoge uno al azar.
+
+```json
+{ "q": "Dijo \"yo ya no tomo, solo una\"", "a": "¿Quién es Carlos?", "dd": true }
+```
+
+**Si tenés muchas pistas candidatas** (por ejemplo, sacadas del chat del grupo), ponelas en `private/jeopardy-candidates*.json`, escogé las del tablero en `private/picks.json` y corré:
+
+```bash
+node scripts/build-jeopardy.mjs
+```
+
+El script arma `data/jeopardy.json`, ordena cada categoría por dificultad y te avisa si falta algo. El formato de `picks.json` está explicado arriba del script.
+
+Si cambiás preguntas con el juego corriendo: ⚙️ Ajustes → 🔄 Recargar preguntas.
 
 ## Reiniciar desde cero
 
